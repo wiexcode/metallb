@@ -1,0 +1,18 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: my-internal-app
+  annotations:
+    metallb.universe.tf/address-pool: internal-pool
+    metallb.universe.tf/loadBalancerIPs: 10.0.0.110  # Request specific IP
+    metallb.universe.tf/ip-mode: SingleStack  # one IP (IPv4 or IPv6 depending on your pool)
+    metallb.universe.tf/ip-mode: DualStack    # two IPs: one IPv4 and one IPv6 (if both are available in the pool definitions)
+    metallb.universe.tf/ip-mode: VIP    # multiple Services can share the same IP (different ports)
+spec:
+  type: LoadBalancer
+  loadBalancerIP: 10.0.0.110   # Reserved internal IP
+  ports:
+  - port: 80
+    targetPort: 8080
+  selector:
+    app: my-internal-app

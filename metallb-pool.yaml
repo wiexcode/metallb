@@ -1,0 +1,56 @@
+apiVersion: metallb.io/v1beta1
+kind: IPAddressPool
+metadata:
+  name: internal-pool
+  namespace: metallb-system
+spec:
+  addresses:
+  - 10.0.0.100-10.0.0.150    # Internal services only
+  # autoAssign: true
+  autoAssign: false # reserved/static IPs for production services
+
+---
+apiVersion: metallb.io/v1beta1
+kind: IPAddressPool
+metadata:
+  name: external-pool
+  namespace: metallb-system
+spec:
+  addresses:
+  - 192.168.1.200-192.168.1.220  # Public-facing services
+
+---
+apiVersion: metallb.io/v1beta1
+kind: L2Advertisement
+metadata:
+  name: advert
+  namespace: metallb-system
+spec:
+  ipAddressPools:
+  - internal-pool
+  - external-pool
+
+
+
+
+
+# BGP Configuration (Advanced)
+---
+apiVersion: metallb.io/v1beta1
+kind: BGPPeer
+metadata:
+  name: router1
+  namespace: metallb-system
+spec:
+  myASN: 64500
+  peerASN: 64501
+  peerAddress: 192.168.1.1
+---
+apiVersion: metallb.io/v1beta1
+kind: BGPAdvertisement
+metadata:
+  name: bgp-advertisement
+  namespace: metallb-system
+spec:
+  ipAddressPools:
+  - bgp-pool
